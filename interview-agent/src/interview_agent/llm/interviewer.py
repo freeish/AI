@@ -8,14 +8,20 @@ from langchain_core.messages import AIMessageChunk, ToolMessage
 from langchain_openai import ChatOpenAI
 
 from interview_agent.llm.prompts import AgentContext, interviewer_prompt
-from interview_agent.llm.tools import create_question_tool
+from interview_agent.llm.tools import create_question_tool, create_trending_questions_tool
 
 
-def build_interviewer(model: ChatOpenAI, base_prompt: str, context: AgentContext):
+def build_interviewer(
+    model: ChatOpenAI,
+    base_prompt: str,
+    context: AgentContext,
+):
+    tools = [create_question_tool(context.asked_question_ids)]
+    tools.append(create_trending_questions_tool())
     return create_agent(
         model=model,
         system_prompt=interviewer_prompt(base_prompt, context),
-        tools=[create_question_tool(context.asked_question_ids)],
+        tools=tools,
     )
 
 
@@ -42,7 +48,11 @@ def stream_interviewer(agent, messages: list[dict[str, str]]) -> tuple[str, list
         if isinstance(message, ToolMessage):
             try:
                 payload = json.loads(_text_from_content(message.content))
-                question_id = payload.get("id") if isinstance(payload, dict) else None
+                question_id = (
+                    payload.get("id") or payload.get("search_id")
+                    if isinstance(payload, dict)
+                    else None
+                )
                 if question_id:
                     question_ids.append(question_id)
             except (json.JSONDecodeError, TypeError):

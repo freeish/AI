@@ -11,6 +11,7 @@ from interview_agent.llm.client import create_model
 from interview_agent.persistence.sqlite_store import InterviewStore
 from interview_agent.question_bank.repository import load_question_bank
 from interview_agent.services.interview_service import InterviewService
+from interview_agent.text import normalize_unicode
 
 
 END_COMMANDS = {"结束面试", "提前评价", "/end", "/report"}
@@ -89,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         while session.status == "active":
             try:
-                user_input = input("\n🧑 候选人: ").strip()
+                user_input = normalize_unicode(input("\n🧑 候选人: ")).strip()
             except (EOFError, KeyboardInterrupt):
                 print("\n")
                 user_input = "quit"

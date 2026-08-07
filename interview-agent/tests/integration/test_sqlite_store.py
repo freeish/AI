@@ -38,6 +38,15 @@ class InterviewStoreTests(unittest.TestCase):
             {"role": "user", "content": "hello"},
             {"role": "assistant", "content": "question"},
         ])
+        self.assertEqual(self.store.last_assistant_message(session.id), "question")
+
+    def test_message_normalizes_surrogate_input(self):
+        session = self.store.create_session(6)
+        self.store.add_message(session.id, "user", "Java\ud83d\ude00后端")
+        self.assertEqual(
+            self.store.recent_messages(session.id)[0]["content"],
+            "Java😀后端",
+        )
 
     def test_report_uses_saved_evidence(self):
         session = self.store.create_session(6)

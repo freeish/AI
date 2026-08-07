@@ -28,6 +28,5 @@ class ConfigTests(unittest.TestCase):
         ):
             self.assertEqual(load_settings(self._config(directory)).api_key, "secret")
 
-
 if __name__ == "__main__":
     unittest.main()

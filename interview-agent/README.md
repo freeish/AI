@@ -15,6 +15,8 @@ export DEEPSEEK_API_KEY="你的 DeepSeek API Key"
 
 API Key 只从环境变量读取，不要写入 `config.json`。当前使用官方 `deepseek-v4-flash` OpenAI 兼容接口，并关闭思考模式以保持多轮工具调用兼容性。
 
+项目使用无 Key 的 `ddgs` 提供联网热门面试题查询。面试官在候选人要求热门题、本地题库缺少相关技术或需要当前趋势时，可以调用 `search_trending_interview_questions`。该 Tool 默认检索近一年结果，最多返回 5 个来源摘要和 URL；外部摘要不会作为权威评分答案。搜索服务不可用或被限流时，面试官会继续使用本地题库。
+
 ## 运行
 
 安装后推荐直接使用：
@@ -55,6 +57,7 @@ src/interview_agent/
 ├── persistence/     # SQLite 仓储
 ├── question_bank/   # 题库模型、查询与 JSON 数据
 ├── services/        # 面试用例编排
+├── tools/           # 与 LangChain 无关的外部工具实现
 ├── config.py        # 配置加载与校验
 └── __main__.py      # python -m interview_agent 入口
 ```

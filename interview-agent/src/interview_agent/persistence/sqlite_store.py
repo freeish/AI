@@ -8,6 +8,7 @@ from pathlib import Path
 
 from interview_agent.domain.evaluation import Evaluation
 from interview_agent.domain.interview import InterviewSession
+from interview_agent.text import normalize_unicode
 
 
 class InterviewStore:
@@ -82,7 +83,7 @@ class InterviewStore:
         self.connection.execute(
             """UPDATE sessions SET candidate_profile=?, answer_count=?, max_answers=?,
             asked_question_ids=?, current_question_id=?, status=?, updated_at=? WHERE id=?""",
-            (session.candidate_profile, session.answer_count, session.max_answers,
+            (normalize_unicode(session.candidate_profile), session.answer_count, session.max_answers,
              json.dumps(session.asked_question_ids, ensure_ascii=False),
              session.current_question_id, session.status, datetime.now(UTC).isoformat(), session.id),
         )
@@ -91,7 +92,7 @@ class InterviewStore:
     def add_message(self, session_id: str, role: str, content: str) -> None:
         self.connection.execute(
             "INSERT INTO messages (session_id, role, content, created_at) VALUES (?, ?, ?, ?)",
-            (session_id, role, content, datetime.now(UTC).isoformat()),
+            (session_id, role, normalize_unicode(content), datetime.now(UTC).isoformat()),
         )
         self.connection.commit()
 
@@ -105,13 +106,22 @@ class InterviewStore:
         ).fetchall()
         return [{"role": row["role"], "content": row["content"]} for row in rows]
 
+    def last_assistant_message(self, session_id: str) -> str | None:
+        row = self.connection.execute(
+            """SELECT content FROM messages WHERE session_id=? AND role='assistant'
+            ORDER BY id DESC LIMIT 1""",
+            (session_id,),
+        ).fetchone()
+        return str(row["content"]) if row else None
+
     def add_evaluation(self, session_id: str, evaluation: Evaluation) -> None:
         self.connection.execute(
             """INSERT INTO evaluations
             (session_id, question_id, category, score, evidence, strength, improvement, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (session_id, evaluation.question_id, evaluation.category, evaluation.score,
-             evaluation.evidence, evaluation.strength, evaluation.improvement,
+            (session_id, evaluation.question_id, normalize_unicode(evaluation.category), evaluation.score,
+             normalize_unicode(evaluation.evidence), normalize_unicode(evaluation.strength),
+             normalize_unicode(evaluation.improvement),
              datetime.now(UTC).isoformat()),
         )
         self.connection.commit()

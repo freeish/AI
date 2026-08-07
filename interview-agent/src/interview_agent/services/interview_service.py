@@ -3,7 +3,7 @@
 from langchain_openai import ChatOpenAI
 
 from interview_agent.domain.interview import InterviewSession
-from interview_agent.llm.evaluator import evaluate_answer
+from interview_agent.llm.evaluator import evaluate_answer, evaluate_dynamic_answer
 from interview_agent.llm.interviewer import build_interviewer, stream_interviewer
 from interview_agent.llm.prompts import AgentContext
 from interview_agent.persistence.sqlite_store import InterviewStore
@@ -11,7 +11,12 @@ from interview_agent.question_bank.repository import get_question
 
 
 class InterviewService:
-    def __init__(self, store: InterviewStore, model: ChatOpenAI, system_prompt: str):
+    def __init__(
+        self,
+        store: InterviewStore,
+        model: ChatOpenAI,
+        system_prompt: str,
+    ):
         self.store = store
         self.model = model
         self.system_prompt = system_prompt
@@ -26,6 +31,18 @@ class InterviewService:
             self.store.add_evaluation(
                 session.id, evaluate_answer(self.model, question, answer)
             )
+        elif session.current_question_id.startswith("web-"):
+            question_text = self.store.last_assistant_message(session.id)
+            if question_text:
+                self.store.add_evaluation(
+                    session.id,
+                    evaluate_dynamic_answer(
+                        self.model,
+                        question_id=session.current_question_id,
+                        question_text=question_text,
+                        answer=answer,
+                    ),
+                )
 
     def ask_next(self, session: InterviewSession) -> str:
         context = AgentContext(
@@ -34,7 +51,11 @@ class InterviewService:
             answer_count=session.answer_count,
             max_answers=session.max_answers,
         )
-        interviewer = build_interviewer(self.model, self.system_prompt, context)
+        interviewer = build_interviewer(
+            self.model,
+            self.system_prompt,
+            context,
+        )
         response, selected_ids = stream_interviewer(
             interviewer, self.store.recent_messages(session.id)
         )
