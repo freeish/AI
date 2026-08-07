@@ -8,7 +8,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from interview_agent.domain.evaluation import Evaluation
-from interview_agent.question_bank.models import Question
+from interview_agent.domain.question import Question
 
 
 def parse_evaluation(raw: str) -> dict[str, Any]:

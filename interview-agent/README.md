@@ -54,10 +54,10 @@ src/interview_agent/
 ├── cli/             # 命令行输入输出
 ├── domain/          # 会话、评分和报告业务规则
 ├── llm/             # DeepSeek 客户端、面试官、评估器和工具
+├── integrations/    # DDGS 等第三方服务集成
 ├── persistence/     # SQLite 仓储
-├── question_bank/   # 题库模型、查询与 JSON 数据
+├── question_bank/   # 题库仓储、查询与 JSON 数据
 ├── services/        # 面试用例编排
-├── tools/           # 与 LangChain 无关的外部工具实现
 ├── config.py        # 配置加载与校验
 └── __main__.py      # python -m interview_agent 入口
 ```

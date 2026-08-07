@@ -9,7 +9,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Iterable
 
-from interview_agent.question_bank.models import Question
+from interview_agent.domain.question import Question
 
 
 VALID_DIFFICULTIES = {"初级", "中级", "高级"}

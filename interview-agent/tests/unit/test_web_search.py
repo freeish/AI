@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from interview_agent.tools.web_search import DdgsSearchClient, WebSearchError
+from interview_agent.integrations.web_search import DdgsSearchClient, WebSearchError
 
 
 class WebSearchTests(unittest.TestCase):

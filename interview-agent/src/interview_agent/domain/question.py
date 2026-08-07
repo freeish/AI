@@ -1,4 +1,4 @@
-"""题库领域模型。"""
+"""面试题领域模型。"""
 
 from dataclasses import asdict, dataclass
 

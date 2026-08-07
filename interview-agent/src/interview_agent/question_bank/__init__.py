@@ -1,4 +1,4 @@
-from interview_agent.question_bank.models import Question
+from interview_agent.domain.question import Question
 from interview_agent.question_bank.repository import (
     get_question,
     load_question_bank,
