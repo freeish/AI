@@ -5,10 +5,13 @@ from collections.abc import Iterable
 
 from langchain_core.tools import tool
 
+from interview_agent.llm.tools.router import ToolRoutingState
 from interview_agent.question_bank.repository import query_questions
 
 
-def create_question_tool(excluded_ids: Iterable[str]):
+def create_question_tool(
+    excluded_ids: Iterable[str], routing_state: ToolRoutingState
+):
     excluded = set(excluded_ids)
 
     @tool("query_question_bank")
@@ -19,6 +22,22 @@ def create_question_tool(excluded_ids: Iterable[str]):
 
         返回内容包含内部评分参考，但不得向候选人展示。
         """
+        if not routing_state.web_attempted:
+            return json.dumps(
+                {
+                    "status": "web_search_required",
+                    "message": "必须先调用 search_trending_interview_questions",
+                },
+                ensure_ascii=False,
+            )
+        if routing_state.web_succeeded:
+            return json.dumps(
+                {
+                    "status": "web_search_succeeded",
+                    "message": "联网搜索已有足够来源，不应再查询本地题库",
+                },
+                ensure_ascii=False,
+            )
         matches = query_questions(
             keyword=keyword,
             category=category,

@@ -8,7 +8,11 @@ from langchain_core.messages import AIMessageChunk, ToolMessage
 from langchain_openai import ChatOpenAI
 
 from interview_agent.llm.prompts import AgentContext, interviewer_prompt
-from interview_agent.llm.tools import create_question_tool, create_trending_questions_tool
+from interview_agent.llm.tools import (
+    ToolRoutingState,
+    create_question_tool,
+    create_trending_questions_tool,
+)
 
 
 def build_interviewer(
@@ -16,8 +20,9 @@ def build_interviewer(
     base_prompt: str,
     context: AgentContext,
 ):
-    tools = [create_question_tool(context.asked_question_ids)]
-    tools.append(create_trending_questions_tool())
+    routing_state = ToolRoutingState()
+    tools = [create_trending_questions_tool(routing_state)]
+    tools.append(create_question_tool(context.asked_question_ids, routing_state))
     return create_agent(
         model=model,
         system_prompt=interviewer_prompt(base_prompt, context),
