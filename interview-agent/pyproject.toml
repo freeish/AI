@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "programmer-interview-agent"
+version = "0.2.0"
+description = "基于 LangChain 和 DeepSeek 的中文程序员模拟面试 CLI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=1.3,<2.0",
+    "langchain-openai>=1.4,<2.0",
+    "langgraph>=1.0,<2.0",
+]
+
+[project.scripts]
+interview-agent = "interview_agent.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"interview_agent.question_bank" = ["questions.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

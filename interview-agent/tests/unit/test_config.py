@@ -5,14 +5,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from config_loader import ConfigurationError, load_settings
+from interview_agent.config import ConfigurationError, load_settings
 
 
 class ConfigTests(unittest.TestCase):
     def _config(self, directory: str) -> Path:
         path = Path(directory) / "config.json"
         path.write_text(json.dumps({
-            "config": {"model": "test", "base_url": "https://example.com"}, "sp": "prompt"
+            "config": {"model": "test", "base_url": "https://example.com"},
+            "sp": "prompt",
         }), encoding="utf-8")
         return path
 

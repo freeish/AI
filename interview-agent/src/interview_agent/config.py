@@ -8,6 +8,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
 class ConfigurationError(RuntimeError):
     """配置缺失或无效。"""
 
@@ -29,8 +32,7 @@ class Settings:
 def load_settings(
     config_path: Path | None = None, *, require_api_key: bool = True
 ) -> Settings:
-    root = Path(__file__).resolve().parent
-    path = config_path or root / "config.json"
+    path = config_path or PROJECT_ROOT / "config.json"
     try:
         cfg = json.loads(path.read_text(encoding="utf-8"))
         model_cfg = cfg["config"]
@@ -48,8 +50,12 @@ def load_settings(
     if not model or not base_url:
         raise ConfigurationError("config.json 必须包含非空的 model 和 base_url")
 
+    legacy_database = PROJECT_ROOT / "interviews.db"
+    default_database = (
+        legacy_database if legacy_database.exists() else PROJECT_ROOT / "var" / "interviews.db"
+    )
     database_path = Path(
-        os.getenv("INTERVIEW_DB_PATH", str(root / "interviews.db"))
+        os.getenv("INTERVIEW_DB_PATH", str(default_database))
     ).expanduser()
     return Settings(
         model=model,

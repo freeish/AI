@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from question_bank import load_question_bank, query_questions
+from interview_agent.question_bank.repository import load_question_bank, query_questions
 
 
 class QuestionBankTests(unittest.TestCase):
@@ -22,8 +22,10 @@ class QuestionBankTests(unittest.TestCase):
         self.assertLessEqual(len(query_questions(limit=100)), 20)
 
     def test_duplicate_id_is_rejected(self):
-        item = {"id": "same", "category": "后端", "difficulty": "初级", "tags": [],
-                "question": "q", "focus": "f", "reference_points": []}
+        item = {
+            "id": "same", "category": "后端", "difficulty": "初级", "tags": [],
+            "question": "q", "focus": "f", "reference_points": [],
+        }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bank.json"
             path.write_text(json.dumps([item, item], ensure_ascii=False), encoding="utf-8")

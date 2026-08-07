@@ -1,6 +1,6 @@
 import unittest
 
-from agent import parse_evaluation
+from interview_agent.llm.evaluator import parse_evaluation
 
 
 class EvaluationParsingTests(unittest.TestCase):

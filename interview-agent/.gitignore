@@ -9,3 +9,8 @@ venv/
 *.db-wal
 .pytest_cache/
 .coverage
+*.egg-info/
+build/
+dist/
+var/*
+!var/.gitkeep

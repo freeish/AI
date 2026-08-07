@@ -2,7 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from interview_store import InterviewStore, build_report
+from interview_agent.domain.evaluation import Evaluation
+from interview_agent.domain.report import build_report
+from interview_agent.persistence.sqlite_store import InterviewStore
 
 
 class InterviewStoreTests(unittest.TestCase):
@@ -14,7 +16,7 @@ class InterviewStoreTests(unittest.TestCase):
         self.store.close()
         self.tempdir.cleanup()
 
-    def test_stage_progression(self):
+    def test_stage_progression_and_restore(self):
         session = self.store.create_session(6)
         self.assertEqual(session.stage, "项目经验深挖")
         session.answer_count = 2
@@ -23,8 +25,10 @@ class InterviewStoreTests(unittest.TestCase):
         self.assertEqual(session.stage, "系统设计")
         session.asked_question_ids = ["backend-redis-001"]
         self.store.save_session(session)
-        restored = self.store.get_session(session.id)
-        self.assertEqual(restored.asked_question_ids, ["backend-redis-001"])
+        self.assertEqual(
+            self.store.get_session(session.id).asked_question_ids,
+            ["backend-redis-001"],
+        )
 
     def test_messages_keep_only_visible_roles(self):
         session = self.store.create_session(6)
@@ -38,10 +42,11 @@ class InterviewStoreTests(unittest.TestCase):
     def test_report_uses_saved_evidence(self):
         session = self.store.create_session(6)
         session.candidate_profile = "后端工程师"
-        self.store.add_evaluation(session.id, "backend-redis-001", "后端", {
-            "score": 4, "evidence": "解释了三类缓存问题",
-            "strength": "方案完整", "improvement": "补充容量评估",
-        })
+        self.store.add_evaluation(session.id, Evaluation(
+            question_id="backend-redis-001", category="后端", score=4,
+            evidence="解释了三类缓存问题", strength="方案完整",
+            improvement="补充容量评估",
+        ))
         report = build_report(session, self.store.evaluations(session.id))
         self.assertIn("总体评分：4.0/5", report)
         self.assertIn("解释了三类缓存问题", report)
