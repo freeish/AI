@@ -1,5 +1,7 @@
 """编排面试用例，不处理命令行输入。"""
 
+from pathlib import Path
+
 from langchain_openai import ChatOpenAI
 
 from interview_agent.domain.interview import InterviewSession
@@ -16,10 +18,14 @@ class InterviewService:
         store: InterviewStore,
         model: ChatOpenAI,
         system_prompt: str,
+        knowledge_database: Path,
+        knowledge_priority: str,
     ):
         self.store = store
         self.model = model
         self.system_prompt = system_prompt
+        self.knowledge_database = knowledge_database
+        self.knowledge_priority = knowledge_priority
 
     def evaluate_current_answer(
         self, session: InterviewSession, answer: str, *, skipped: bool = False
@@ -31,7 +37,7 @@ class InterviewService:
             self.store.add_evaluation(
                 session.id, evaluate_answer(self.model, question, answer)
             )
-        elif session.current_question_id.startswith("web-"):
+        else:
             question_text = self.store.last_assistant_message(session.id)
             if question_text:
                 self.store.add_evaluation(
@@ -55,6 +61,8 @@ class InterviewService:
             self.model,
             self.system_prompt,
             context,
+            self.knowledge_database,
+            self.knowledge_priority,
         )
         response, selected_ids = stream_interviewer(
             interviewer, self.store.recent_messages(session.id)

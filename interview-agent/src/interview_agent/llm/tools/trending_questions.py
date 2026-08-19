@@ -23,8 +23,10 @@ def create_trending_questions_tool(routing_state: ToolRoutingState):
         适用于候选人要求热门题、题库缺少相关技术，或需要了解当前面试趋势时。
         结果是外部来源摘要而非权威答案；提出问题前至少比较两个来源。
         """
-        routing_state.web_attempted = True
-        routing_state.web_succeeded = False
+        blocked = routing_state.blocked("web")
+        if blocked:
+            return json.dumps(blocked, ensure_ascii=False)
+        routing_state.attempted.add("web")
         try:
             result = client.trending_interview_questions(
                 technology=technology,
@@ -36,7 +38,7 @@ def create_trending_questions_tool(routing_state: ToolRoutingState):
                 result["status"] = "insufficient_results"
                 result["message"] = "有效来源不足两个，请回退本地题库"
                 return json.dumps(result, ensure_ascii=False)
-            routing_state.web_succeeded = True
+            routing_state.succeeded.add("web")
             return json.dumps(result, ensure_ascii=False)
         except WebSearchError as exc:
             return json.dumps({"status": "error", "message": str(exc)}, ensure_ascii=False)

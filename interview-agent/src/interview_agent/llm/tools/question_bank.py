@@ -22,19 +22,23 @@ def create_question_tool(
 
         返回内容包含内部评分参考，但不得向候选人展示。
         """
-        if not routing_state.web_attempted:
+        if routing_state.succeeded:
             return json.dumps(
                 {
-                    "status": "web_search_required",
-                    "message": "必须先调用 search_trending_interview_questions",
+                    "status": "previous_source_succeeded",
+                    "message": "更高优先级来源已成功，不应查询本地题库",
                 },
                 ensure_ascii=False,
             )
-        if routing_state.web_succeeded:
+        missing = next(
+            (source for source in routing_state.order if source not in routing_state.attempted),
+            None,
+        )
+        if missing:
             return json.dumps(
                 {
-                    "status": "web_search_succeeded",
-                    "message": "联网搜索已有足够来源，不应再查询本地题库",
+                    "status": "source_required",
+                    "message": f"必须先调用 {missing} 来源",
                 },
                 ensure_ascii=False,
             )

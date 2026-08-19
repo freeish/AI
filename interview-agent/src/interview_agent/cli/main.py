@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 
 from interview_agent.config import ConfigurationError, load_settings
 from interview_agent.domain.report import build_report
 from interview_agent.llm.client import create_model
+from interview_agent.knowledge_base import sync_knowledge
 from interview_agent.persistence.sqlite_store import InterviewStore
 from interview_agent.question_bank.repository import load_question_bank
 from interview_agent.services.interview_service import InterviewService
@@ -44,7 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         settings = load_settings(require_api_key=not args.list)
         load_question_bank()
-    except (ConfigurationError, ValueError) as exc:
+        sync_knowledge(settings.knowledge_directory, settings.knowledge_database_path)
+    except (ConfigurationError, ValueError, sqlite3.Error) as exc:
         print(f"❌ 启动失败：{exc}")
         return 2
 
@@ -75,7 +78,13 @@ def main(argv: list[str] | None = None) -> int:
         session = store.create_session(settings.max_answers)
 
     model = create_model(settings)
-    service = InterviewService(store, model, settings.system_prompt)
+    service = InterviewService(
+        store,
+        model,
+        settings.system_prompt,
+        settings.knowledge_database_path,
+        settings.knowledge_priority,
+    )
     print("=" * 60)
     print("  🎯 程序员面试模拟 Agent")
     print(f"  会话 ID：{session.id}")
