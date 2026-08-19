@@ -28,5 +28,15 @@ class ConfigTests(unittest.TestCase):
         ):
             self.assertEqual(load_settings(self._config(directory)).api_key, "secret")
 
+    def test_rejects_invalid_knowledge_priority(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._config(directory)
+            config = json.loads(path.read_text(encoding="utf-8"))
+            config["interview"] = {"knowledge_priority": "unknown"}
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with patch.dict(os.environ, {"DEEPSEEK_API_KEY": "secret"}, clear=True):
+                with self.assertRaises(ConfigurationError):
+                    load_settings(path)
+
 if __name__ == "__main__":
     unittest.main()

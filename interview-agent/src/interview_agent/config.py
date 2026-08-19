@@ -26,6 +26,9 @@ class Settings:
     thinking: str
     system_prompt: str
     database_path: Path
+    knowledge_directory: Path
+    knowledge_database_path: Path
+    knowledge_priority: str
     max_answers: int
 
 
@@ -57,6 +60,10 @@ def load_settings(
     database_path = Path(
         os.getenv("INTERVIEW_DB_PATH", str(default_database))
     ).expanduser()
+    interview_cfg = cfg.get("interview", {})
+    priority = str(interview_cfg.get("knowledge_priority", "web")).strip().casefold()
+    if priority not in {"web", "local"}:
+        raise ConfigurationError("interview.knowledge_priority 只能是 web 或 local")
     return Settings(
         model=model,
         api_key=api_key,
@@ -67,5 +74,12 @@ def load_settings(
         thinking=str(model_cfg.get("thinking", "disabled")),
         system_prompt=str(cfg.get("sp", "")),
         database_path=database_path,
-        max_answers=max(1, int(cfg.get("interview", {}).get("max_answers", 6))),
+        knowledge_directory=Path(
+            os.getenv("KNOWLEDGE_DIR", str(PROJECT_ROOT / "knowledge"))
+        ).expanduser(),
+        knowledge_database_path=Path(
+            os.getenv("KNOWLEDGE_DB_PATH", str(PROJECT_ROOT / "var" / "knowledge.db"))
+        ).expanduser(),
+        knowledge_priority=priority,
+        max_answers=max(1, int(interview_cfg.get("max_answers", 6))),
     )

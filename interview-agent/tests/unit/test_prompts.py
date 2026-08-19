@@ -8,10 +8,18 @@ class InterviewerPromptTests(unittest.TestCase):
         prompt = interviewer_prompt("base", AgentContext("基础知识", (), 0, 6))
         self.assertLess(
             prompt.index("必须先调用 search_trending_interview_questions"),
-            prompt.index("才调用 query_question_bank 回退选题"),
+            prompt.index("调用 search_local_knowledge"),
         )
-        self.assertIn("联网搜索得到至少两个有效来源", prompt)
-        self.assertIn("未先联网或联网已成功时不会返回本地题目", prompt)
+        self.assertIn("才调用 query_question_bank 兜底", prompt)
+
+    def test_local_priority_changes_first_tool(self):
+        prompt = interviewer_prompt(
+            "base", AgentContext("基础知识", (), 0, 6), "local"
+        )
+        self.assertLess(
+            prompt.index("必须先调用 search_local_knowledge"),
+            prompt.index("调用 search_trending_interview_questions"),
+        )
 
 
 if __name__ == "__main__":
